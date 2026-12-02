@@ -1,0 +1,31 @@
+# Moves this PR's tickets on the Hiway board (project #1): opened to In progress,
+# merged into dev, staging or main to Pushed to Dev, Pushed to Staging or Done.
+# Tickets are every HiwayDev/Hiway#N in the PR body. See HiwayDev/Hiway#2432
+# and .github/scripts/board-sync.sh in HiwayDev/Hiway.
+#
+# Needs the BOARD_TOKEN repository secret (the same token as HiwayDev/Hiway).
+name: Board sync
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review, closed]
+
+permissions: {}
+
+jobs:
+  board:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: HiwayDev/Hiway
+          ref: 3d97da5788f15772a814b40d0ff4f0d5e2053b9e
+          token: ${{ secrets.BOARD_TOKEN }}
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+          path: .hiway-board-sync
+      - name: Move tickets
+        env:
+          GH_TOKEN: ${{ secrets.BOARD_TOKEN }}
+        run: bash .hiway-board-sync/.github/scripts/board-sync.sh
